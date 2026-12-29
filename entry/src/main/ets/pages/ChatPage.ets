@@ -156,7 +156,8 @@ struct ChatPage {
         // 更新最后一条 AI 消息
         if (this.chatMessages.length > 0 &&
           this.chatMessages[this.chatMessages.length - 1].type === 'ai') {
-          this.chatMessages[this.chatMessages.length - 1].content = this.currentAIMessage
+          const reply: ChatMessage = { type: 'ai', content: this.currentAIMessage }
+          this.chatMessages[this.chatMessages.length - 1] = reply
         }
       }
 
@@ -427,11 +428,13 @@ struct ChatPage {
       // 聊天消息列表（可选）
       if (this.chatMessages.length > 0) {
         List({ space: 10 }) {
-          ForEach(this.chatMessages, (msg: ChatMessage, index: number) => {
-            ListItem() {
-              this.MessageBubble(msg)
-            }
-          })
+          Repeat<ChatMessage>(this.chatMessages)
+            .each((item: RepeatItem<ChatMessage>) => {
+              ListItem() {
+                this.MessageBubble(item)
+              }
+            })
+            .virtualScroll()
         }
         .width('90%')
         .height('20%')
@@ -567,26 +570,26 @@ struct ChatPage {
   }
 
   // 消息气泡组件
-  @Builder MessageBubble(msg: ChatMessage) {
+  @Builder MessageBubble(row: RepeatItem<ChatMessage>) {
     Row() {
-      if (msg.type === 'user') {
+      if (row.item.type === 'user') {
         Blank()
       }
 
-      Text(msg.content)
+      Text(row.item.content)
         .fontSize(14)
         .fontColor(Color.White)
         .padding(10)
         .borderRadius(8)
         .backgroundColor(
-          msg.type === 'user' ? '#007AFF' :
-            msg.type === 'ai' ? '#34C759' :
+          row.item.type === 'user' ? '#007AFF' :
+            row.item.type === 'ai' ? '#34C759' :
               '#FF9500'
         )
         .maxLines(10)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
-      if (msg.type === 'ai' || msg.type === 'system') {
+      if (row.item.type === 'ai' || row.item.type === 'system') {
         Blank()
       }
     }
